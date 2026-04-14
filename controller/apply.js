@@ -5,36 +5,31 @@ exports.apply = async (req, res) => {
   try {
     const { name, email, contact, skills, experience, portfolio } = req.body;
 
-    // validation
-    if (!name ||!email || !contact || !skills || !experience || !portfolio) {
+    // ✅ Only important fields required
+    if (!name || !email || !contact) {
       return res.status(400).json({
         success: false,
-        message: "All fields are required",
+        message: "Name, Email, Contact required",
       });
     }
 
-    // check user exists
     const user = await User.findOne({ email });
 
     if (!user) {
       return res.status(404).json({
-        success: false,
         message: "User not found",
       });
     }
 
-    // optional: prevent multiple applications
     const alreadyApplied = await Application.findOne({ user: user._id });
 
     if (alreadyApplied) {
       return res.status(400).json({
-        success: false,
-        message: "You have already applied",
+        message: "Already applied",
       });
     }
 
-    // create application
-    const application = await Application.create({
+    const app = await Application.create({
       user: user._id,
       name,
       email,
@@ -44,19 +39,16 @@ exports.apply = async (req, res) => {
       portfolio,
     });
 
-    res.status(200).json({
+    res.status(201).json({
       success: true,
-      message: "Application submitted successfully",
-      data: application,
+      message: "Application submitted",
+      data: app,
     });
 
-  } catch (error) {
-    console.error(error);
-
+  } catch (err) {
     res.status(500).json({
-      success: false,
       message: "Server error",
-      error: error.message,
+      error: err.message,
     });
   }
 };
